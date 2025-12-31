@@ -1,7 +1,9 @@
 # Route Finder ✈️
 
 An advanced airplane route finder application that visualizes pathfinding algorithms and graph analysis in a rich, interactive UI. Built with C++, SFML, and ImGui.
-![alt text](image.png)
+
+![Route Finder UI Screenshot](screenshot.png)
+
 ## ✨ Features
 
 ### 🚀 Pathfinding Algorithms
