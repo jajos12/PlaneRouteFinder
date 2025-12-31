@@ -1,0 +1,10 @@
+﻿MSBuild version 18.0.5+e22287bf1 for .NET Framework
+
+  sfml-system.vcxproj -> C:\Users\LOQ\source\repos\dsa\RouteFinder\build\libs\SFML-2.6.1\lib\Debug\sfml-system-d-2.dll
+  sfml-window.vcxproj -> C:\Users\LOQ\source\repos\dsa\RouteFinder\build\libs\SFML-2.6.1\lib\Debug\sfml-window-d-2.dll
+  sfml-graphics.vcxproj -> C:\Users\LOQ\source\repos\dsa\RouteFinder\build\libs\SFML-2.6.1\lib\Debug\sfml-graphics-d-2.dll
+  ImGui-SFML.vcxproj -> C:\Users\LOQ\source\repos\dsa\RouteFinder\build\libs\imgui-sfml-2.6\Debug\ImGui-SFML_d.dll
+LINK : fatal error LNK1168: cannot open C:\Users\LOQ\source\repos\dsa\RouteFinder\build\Debug\RouteFinder.exe for writing [C:\Users\LOQ\source\repos\dsa\RouteFinder\build\RouteFinder.vcxproj]
+  sfml-audio.vcxproj -> C:\Users\LOQ\source\repos\dsa\RouteFinder\build\libs\SFML-2.6.1\lib\Debug\sfml-audio-d-2.dll
+  sfml-main.vcxproj -> C:\Users\LOQ\source\repos\dsa\RouteFinder\build\libs\SFML-2.6.1\lib\Debug\sfml-main-d.lib
+  sfml-network.vcxproj -> C:\Users\LOQ\source\repos\dsa\RouteFinder\build\libs\SFML-2.6.1\lib\Debug\sfml-network-d-2.dll

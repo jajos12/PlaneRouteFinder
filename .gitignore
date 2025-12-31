@@ -1,0 +1,35 @@
+# Build directories
+build/
+bin/
+obj/
+
+# IDE files
+.vs/
+.vscode/
+*.swp
+*.swo
+*.user
+*.suo
+*.sln
+*.vcxproj
+*.filters
+*.user
+
+# Libraries (if they should be external)
+# libs/*
+# For this project, libs are included in the source tree, 
+# but build artifacts inside libs should be ignored.
+libs/**/build/
+libs/**/bin/
+libs/**/obj/
+
+# Asset copies in build
+build/assets/
+
+# Temporary files
+*.log
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
