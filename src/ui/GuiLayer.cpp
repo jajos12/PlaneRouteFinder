@@ -10,8 +10,8 @@
 
 namespace Ui {
 
-GuiLayer::GuiLayer(const Core::Graph& graph) 
-    : graph(graph), hoveredAirportId(-1) {}
+GuiLayer::GuiLayer(Core::Graph& graph) 
+    : graph(graph), hoveredAirportId(-1), simSrcId(-1), simDstId(-1), simStatusTimer(0.0f) {}
 
 void GuiLayer::setHoveredAirport(int airportId) {
     hoveredAirportId = airportId;
@@ -99,6 +99,11 @@ void GuiLayer::render(int& selectedStartId, int& selectedEndId, bool& triggerSea
 
     ImGui::End();
     
+    // Update status timer
+    if (simStatusTimer > 0.0f) {
+        simStatusTimer -= ImGui::GetIO().DeltaTime;
+    }
+    
     // Hover tooltip
     if (hoveredAirportId != -1) {
         const auto* node = graph.getNode(hoveredAirportId);
@@ -115,7 +120,7 @@ void GuiLayer::render(int& selectedStartId, int& selectedEndId, bool& triggerSea
     }
 }
 
-void GuiLayer::renderRouteInfo(const std::vector<int>& currentPath) {
+void GuiLayer::renderRouteInfo(const std::vector<int>& currentPath, double mstCost) {
     ImGui::Begin("Route Information");
     
     if (currentPath.empty()) {
@@ -139,9 +144,21 @@ void GuiLayer::renderRouteInfo(const std::vector<int>& currentPath) {
             // Statistics
             double totalDist = calculatePathDistance(currentPath);
             ImGui::Text("Distance: %s", formatDistance(totalDist).c_str());
-            ImGui::Text("Duration: %s", formatDuration(totalDist).c_str());
-            ImGui::Text("Stops: %d airports", (int)currentPath.size());
             ImGui::Text("Legs: %d flights", (int)(currentPath.size() - 1));
+            
+            if (mstCost > 0.0) {
+                ImGui::Separator();
+                ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.0f, 1.0f), "Cost Analysis:");
+                double ratio = (totalDist / mstCost) * 100.0;
+                ImGui::Text("vs Total MST Cost: %.1f%%", ratio);
+                if (ImGui::IsItemHovered()) {
+                    ImGui::SetTooltip("How much of the total planetary critical infrastructure (MST)\nthis single route consumes.");
+                }
+                
+                // Progress bar visualization
+                float progress = static_cast<float>(totalDist / mstCost);
+                ImGui::ProgressBar(progress, ImVec2(-1, 0), "");
+            }
             
             ImGui::Separator();
             
@@ -582,6 +599,53 @@ bool GuiLayer::renderAirportSelection(const char* label, int& selectedId, char* 
         ImGui::EndListBox();
     }
     return changed;
+}
+
+void GuiLayer::renderSimulationPanel() {
+    ImGui::Begin("Route Simulation");
+    
+    ImGui::TextWrapped("Add new flight routes to the system dynamically.");
+     ImGui::Separator();
+
+    renderAirportSelection("Source Airport", simSrcId, simStartFilter, sizeof(simStartFilter));
+    renderAirportSelection("Destination Airport", simDstId, simEndFilter, sizeof(simEndFilter));
+
+    ImGui::Separator();
+    
+    bool canAdd = (simSrcId != -1 && simDstId != -1 && simSrcId != simDstId);
+    
+    if (!canAdd) {
+        ImGui::BeginDisabled();
+    }
+    
+    if (ImGui::Button("Simulate New Flight", ImVec2(-1, 0))) {
+        if (graph.hasRoute(simSrcId, simDstId)) {
+            simStatus = "Route already exists!";
+            simStatusTimer = 3.0f;
+        } else {
+            const auto* src = graph.getNode(simSrcId);
+            const auto* dst = graph.getNode(simDstId);
+            if (src && dst) {
+                double dist = Core::Utils::haversine(src->latitude, src->longitude, dst->latitude, dst->longitude);
+                graph.addRoute(simSrcId, simDstId, dist);
+                // Also add reverse for simplicity in this sim
+                graph.addRoute(simDstId, simSrcId, dist);
+                
+                simStatus = "Route added: " + src->iata + " <-> " + dst->iata;
+                simStatusTimer = 3.0f;
+            }
+        }
+    }
+    
+    if (!canAdd) {
+        ImGui::EndDisabled();
+    }
+
+    if (simStatusTimer > 0.0f) {
+        ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f), "%s", simStatus.c_str());
+    }
+
+    ImGui::End();
 }
 
 }

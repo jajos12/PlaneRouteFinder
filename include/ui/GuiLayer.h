@@ -10,10 +10,10 @@ namespace Ui {
 
 class GuiLayer {
 public:
-    GuiLayer(const Core::Graph& graph);
+    GuiLayer(Core::Graph& graph);
 
     void render(int& selectedStartId, int& selectedEndId, bool& triggerSearch);
-    void renderRouteInfo(const std::vector<int>& currentPath);
+    void renderRouteInfo(const std::vector<int>& currentPath, double mstCost = 0.0);
     void renderMetrics(const Core::SearchResult& astarResult, const Core::SearchResult& dijkstraResult);
     void renderMSTAnalysis(const std::vector<Core::Edge>& mst, const Core::Graph& graph);
     void renderHubAnalysis(const std::vector<Core::HubInfo>& hubs);
@@ -38,7 +38,9 @@ public:
     void setAlgorithm(Algorithm alg) { selectedAlgorithm = alg; }
     
     // Search history
+    // Search history and simulation
     void renderSearchHistory(int& startId, int& endId, bool& triggerSearch);
+    void renderSimulationPanel();
     void addToHistory(int startId, int endId, const std::string& startIata, const std::string& endIata);
     
     // Loading states
@@ -52,7 +54,7 @@ public:
     bool shouldShowMSTLayer() const { return showMST; }
 
 private:
-    const Core::Graph& graph;
+    Core::Graph& graph;
     int hoveredAirportId;
     
     // Helper to render a searchable combo
@@ -61,6 +63,13 @@ private:
     // Buffers for search text
     char startFilter[128] = "";
     char endFilter[128] = "";
+    char simStartFilter[128] = "";
+    char simEndFilter[128] = "";
+    
+    int simSrcId = -1;
+    int simDstId = -1;
+    std::string simStatus = "";
+    float simStatusTimer = 0.0f;
     
     // Algorithm selection
     Algorithm selectedAlgorithm = Algorithm::AStar;

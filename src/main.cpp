@@ -99,9 +99,12 @@ int main() {
 
             // Render UI
             gui.render(startId, endId, triggerSearch);
-            gui.renderRouteInfo(renderer.getCurrentPath());
+            
+            static double currentMstCost = 0.0;
+            gui.renderRouteInfo(renderer.getCurrentPath(), currentMstCost);
             gui.renderViewControls(renderer);
             gui.renderSearchHistory(startId, endId, triggerSearch);
+            gui.renderSimulationPanel();
             gui.renderLegend();
             
             // Static analysis results
@@ -173,8 +176,9 @@ int main() {
                 gui.setComputingMST(true);
                 std::cout << "Computing Minimum Spanning Tree..." << std::endl;
                 mstEdges = Core::GraphAnalysis::computeMST(graph);
+                currentMstCost = Core::GraphAnalysis::calculateMSTCost(mstEdges);
                 std::cout << "  MST Edges: " << mstEdges.size() << std::endl;
-                std::cout << "  Total Cost: " << Core::GraphAnalysis::calculateMSTCost(mstEdges) << " km" << std::endl;
+                std::cout << "  Total Cost: " << currentMstCost << " km" << std::endl;
                 gui.setComputingMST(false);
                 gui.resetAnalysisFlags();
             }
